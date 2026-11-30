@@ -584,7 +584,7 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
     const ws = XLSX.utils.json_to_sheet(sampleData);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'کالاها');
-    XLSX.writeFile(wb, 'قالب_استاندارد_کالاهای_بارفروش_فرهودی.xlsx');
+    XLSX.writeFile(wb, 'قالب_استاندارد_کالاهای_بارفروش.xlsx');
   };
 
   return (

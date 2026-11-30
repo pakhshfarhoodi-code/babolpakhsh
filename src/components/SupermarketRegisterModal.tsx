@@ -35,7 +35,8 @@ export const SupermarketRegisterModal: React.FC<SupermarketRegisterModalProps> =
   onSuccess,
   defaultVisitorId,
 }) => {
-  const { visitors, registerSupermarket, role, loginWithCredentials } = useApp();
+  const { visitors, registerSupermarket, role, loginWithCredentials, adminProfile, invoiceSettings } = useApp();
+  const directBrandTitle = adminProfile?.business_title?.trim() || invoiceSettings?.brand_name?.trim() || 'دفتر پخش مرکزی';
 
   const [name, setName] = useState('');
   const [owner, setOwner] = useState('');
@@ -383,7 +384,7 @@ export const SupermarketRegisterModal: React.FC<SupermarketRegisterModalProps> =
                         className="w-full bg-slate-900 border border-slate-800 rounded-xl pr-3.5 pl-10 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-500 transition appearance-none cursor-pointer text-right"
                       >
                         <option value="direct" className="bg-slate-900 text-slate-100 py-1.5 px-3">
-                          خرید مستقیم از پخش فرهودی
+                          خرید مستقیم از {directBrandTitle}
                         </option>
                         {visitors.filter((v) => v.is_active !== false).map((v) => (
                           <option key={v.id} value={v.id} className="bg-slate-900 text-slate-100 py-1.5 px-3">

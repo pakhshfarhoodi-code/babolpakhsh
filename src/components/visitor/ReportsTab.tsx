@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Supermarket, Order, Visitor } from '../../types';
+import { useApp } from '../../context/AppContext';
 import {
   BarChart3,
   Search,
@@ -38,6 +39,8 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({
   orders,
   onOpenNewOrder,
 }) => {
+  const { adminProfile, invoiceSettings } = useApp();
+  const reportBrandTitle = adminProfile?.business_title?.trim() || invoiceSettings?.brand_name?.trim() || 'بارفروش';
   const [searchTerm, setSearchTerm] = useState('');
   const [timeFilter, setTimeFilter] = useState<'all' | 'today' | 'week' | 'month' | 'year'>('all');
   const [selectedCustomerForReport, setSelectedCustomerForReport] = useState<Supermarket | null>(null);
@@ -509,7 +512,7 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({
             <div className="p-6 overflow-y-auto space-y-5 bg-white text-slate-900 print:p-0">
               <div className="border-b-2 border-slate-800 pb-3 flex items-center justify-between">
                 <div>
-                  <h2 className="text-base font-bold text-slate-900">بارفروش | شبکه پخش عمده فرهودی</h2>
+                  <h2 className="text-base font-bold text-slate-900">{reportBrandTitle}</h2>
                   <p className="text-xs text-slate-600">گزارش عملکرد ویزیتور و فروشگاه‌ها</p>
                 </div>
                 <div className="text-left text-xs text-slate-700">

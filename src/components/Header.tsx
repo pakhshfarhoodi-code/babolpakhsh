@@ -41,6 +41,8 @@ export const Header: React.FC<HeaderProps> = () => {
   } = useApp();
 
   const currentLogo = invoiceSettings?.logo_url || appLogo;
+  const brandTitle = adminProfile?.business_title?.trim() || invoiceSettings?.brand_name?.trim() || 'بارفروش';
+  const brandShortTitle = brandTitle.includes('|') ? brandTitle.split('|')[0].trim() : brandTitle;
 
   const defaultStore = useMemo(() => ({
     id: 'sm-default',
@@ -92,20 +94,20 @@ export const Header: React.FC<HeaderProps> = () => {
         <header className="border-b border-slate-800/80 bg-slate-900/90 sticky top-0 z-40 backdrop-blur-xl shadow-lg shadow-black/20">
           <div className="max-w-7xl mx-auto px-2 sm:px-5 py-1.5 sm:py-2">
             <div className="relative flex items-center justify-between gap-1.5 sm:gap-2.5 min-w-0">
-              {/* Right Side: Logo Badge + "بارفروش | پخش فرهودی" Button to view Admin Profile */}
+              {/* Right Side: Logo Badge + Dynamic Brand Title Button to view Admin Profile */}
               <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 z-10">
                 <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-gradient-to-tr from-blue-600 to-amber-500 p-0.5 shadow-md shadow-blue-500/20 shrink-0 overflow-hidden flex items-center justify-center bg-slate-900">
-                  <img src={currentLogo} alt="لوگوی پخش فرهودی" className="w-full h-full object-contain rounded-[7px] sm:rounded-[9px]" />
+                  <img src={currentLogo} alt={`لوگوی ${brandTitle}`} className="w-full h-full object-contain rounded-[7px] sm:rounded-[9px]" />
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsAdminProfileOpen(true)}
                   className="px-1.5 py-1 sm:px-2.5 sm:py-1.5 rounded-lg sm:rounded-xl bg-gradient-to-r from-amber-500/15 to-blue-500/15 hover:from-amber-500/25 hover:to-blue-500/25 text-amber-300 hover:text-amber-200 border border-amber-500/30 text-[11px] sm:text-xs font-bold transition flex items-center gap-1 sm:gap-1.5 cursor-pointer shadow-xs select-none shrink-0"
-                  title="مشاهده اطلاعات و مشخصات مدیریت پخش فرهودی"
+                  title={`مشاهده اطلاعات و مشخصات ${brandTitle}`}
                 >
                   <ShieldCheck className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400 shrink-0" />
-                  <span className="hidden md:inline font-extrabold">{adminProfile.business_title || 'بارفروش | پخش فرهودی'}</span>
-                  <span className="inline md:hidden font-extrabold">{adminProfile.business_title ? adminProfile.business_title.split('|')[0].trim() : 'بارفروش'}</span>
+                  <span className="hidden md:inline font-extrabold">{brandTitle}</span>
+                  <span className="inline md:hidden font-extrabold">{brandShortTitle}</span>
                 </button>
               </div>
 
@@ -184,7 +186,7 @@ export const Header: React.FC<HeaderProps> = () => {
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-amber-500 p-0.5 shadow-md shadow-blue-500/20 shrink-0 overflow-hidden flex items-center justify-center bg-slate-900">
-                  <img src={currentLogo} alt="لوگوی پخش فرهودی" className="w-full h-full object-contain rounded-[10px]" />
+                  <img src={currentLogo} alt={`لوگوی ${brandTitle}`} className="w-full h-full object-contain rounded-[10px]" />
                 </div>
 
                 <button
@@ -249,7 +251,7 @@ export const Header: React.FC<HeaderProps> = () => {
           {/* Right Section: Identity Icon + Name + Role Switcher Pill */}
           <div className="flex items-center gap-2 min-w-0">
             <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-amber-500 p-0.5 shadow-md shadow-blue-500/20 shrink-0 overflow-hidden flex items-center justify-center bg-slate-900">
-              <img src={currentLogo} alt="لوگوی پخش فرهودی" className="w-full h-full object-contain rounded-[10px]" />
+              <img src={currentLogo} alt={`لوگوی ${brandTitle}`} className="w-full h-full object-contain rounded-[10px]" />
             </div>
 
             <div className="flex items-center gap-1.5 min-w-0">
@@ -262,7 +264,7 @@ export const Header: React.FC<HeaderProps> = () => {
                 className="text-[11px] text-amber-400/90 bg-amber-950/40 hover:bg-amber-900/60 hover:text-amber-300 px-2.5 py-0.5 rounded-full border border-amber-800/40 shrink-0 hidden md:inline-block font-medium cursor-pointer transition select-none"
                 title="ویرایش و مشاهده مشخصات مدیریت و مرکز پخش"
               >
-                {adminProfile.business_title || 'بارفروش | پخش فرهودی'}
+                {brandTitle}
               </button>
 
               {/* Role Toggle Pill right beside user name */}

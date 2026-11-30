@@ -1219,11 +1219,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return DEFAULT_INVOICE_SETTINGS;
   });
 
-  // Keep PWA icons, favicon, Apple Touch Icon, and dynamic Web App Manifest in sync with logo_url
-  useEffect(() => {
-    syncPwaIconsAndManifest(invoiceSettings?.logo_url);
-  }, [invoiceSettings?.logo_url]);
-
   // Admin & Central Distributor Profile state with localStorage fallback
   const [adminProfile, setAdminProfile] = useState<AdminProfile>(() => {
     if (typeof window !== 'undefined') {
@@ -1238,6 +1233,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
     return DEFAULT_ADMIN_PROFILE;
   });
+
+  // Keep PWA icons, favicon, Apple Touch Icon, and dynamic Web App Manifest in sync with logo_url & business_title
+  useEffect(() => {
+    const title = adminProfile?.business_title?.trim() || invoiceSettings?.brand_name?.trim() || 'بارفروش';
+    syncPwaIconsAndManifest(invoiceSettings?.logo_url, title);
+  }, [invoiceSettings?.logo_url, invoiceSettings?.brand_name, adminProfile?.business_title]);
 
   // Catalog Product Order per Brand with localStorage fallback
   const [productOrderMap, setProductOrderMap] = useState<Record<string, string[]>>(() => {

@@ -17,6 +17,9 @@ const WarehousePanel = lazyWithRetry(() => import('./components/WarehousePanel')
 const OrderInvoiceModal = lazyWithRetry(() =>
   import('./components/invoice/OrderInvoiceModal').then((m) => ({ default: m.OrderInvoiceModal }))
 );
+const LandingPage = lazyWithRetry(() =>
+  import('./components/LandingPage').then((m) => ({ default: m.LandingPage }))
+);
 import { ForcePasswordChangeModal } from './components/ForcePasswordChangeModal';
 import { AlertTriangle, RefreshCw, Loader2 } from 'lucide-react';
 
@@ -40,6 +43,9 @@ function getNormalizedPath(): string {
   const raw = window.location.pathname.toLowerCase().replace(/\/+$/, '');
   if (raw.endsWith('/admin') || raw === '/admin') return '/admin';
   if (raw.endsWith('/visitor') || raw === '/visitor') return '/visitor';
+  if (raw.endsWith('/platform') || raw === '/platform' || raw.endsWith('/demo') || raw === '/demo') {
+    return '/platform';
+  }
   return '/';
 }
 
@@ -89,10 +95,13 @@ export const App: React.FC = () => {
     supermarkets,
     visitors,
     orders,
+    adminProfile,
     showToast,
   } = useApp();
 
   const currentLogo = invoiceSettings?.logo_url || appLogo;
+  const activeBrandTitle =
+    adminProfile?.business_title?.trim() || invoiceSettings?.brand_name?.trim() || 'بارفروش';
 
   const [currentPath, setCurrentPath] = useState<string>(getNormalizedPath);
   const [justLoggedIn, setJustLoggedIn] = useState(false);
@@ -168,9 +177,12 @@ export const App: React.FC = () => {
   }, []);
 
   // Synchronous Route Guard calculation in render (Point 5)
-  const expectedPath = isLoggedIn ? getExpectedPathForRole(role) : currentPath;
+  const isPublicPlatformRoute = currentPath === '/platform';
+  const expectedPath = isPublicPlatformRoute
+    ? '/platform'
+    : (isLoggedIn ? getExpectedPathForRole(role) : currentPath);
 
-  if (isLoggedIn && currentPath !== expectedPath) {
+  if (isLoggedIn && !isPublicPlatformRoute && currentPath !== expectedPath) {
     if (typeof window !== 'undefined') {
       const base = getBasePath();
       const fullPath = expectedPath === '/' ? (base ? `${base}/` : '/') : `${base}${expectedPath}`;
@@ -180,7 +192,15 @@ export const App: React.FC = () => {
     }
   }
 
-  const effectivePath = isLoggedIn ? expectedPath : currentPath;
+  const effectivePath = isPublicPlatformRoute ? '/platform' : (isLoggedIn ? expectedPath : currentPath);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.title =
+      effectivePath === '/platform'
+        ? 'بارفروش | زیرساخت فروش عمده، پخش مویرگی و انبارداری'
+        : activeBrandTitle;
+  }, [effectivePath, activeBrandTitle]);
 
   // Handle ?invoice=<orderId> deep-link after authentication and data readiness
   useEffect(() => {
@@ -351,6 +371,23 @@ export const App: React.FC = () => {
     return () => clearTimeout(timer);
   }, [authReady]);
 
+  // 0. Dedicated Barfroosh B2B SaaS Landing Page Route (/platform or /demo)
+  if (effectivePath === '/platform') {
+    return (
+      <Suspense
+        fallback={
+          <div className={`min-h-screen flex flex-col items-center justify-center p-4 ${
+            theme === 'light' ? 'bg-slate-50 text-slate-900' : 'bg-[#080E1E] text-slate-100'
+          }`}>
+            <Loader2 className="w-7 h-7 animate-spin text-blue-500" />
+          </div>
+        }
+      >
+        <LandingPage />
+      </Suspense>
+    );
+  }
+
   // 1. Initial Startup Splash Screen (shown until authReady is true)
   if (!authReady) {
     return (
@@ -359,7 +396,7 @@ export const App: React.FC = () => {
       }`}>
         <div className="flex flex-col items-center gap-4 animate-in fade-in duration-300 max-w-sm text-center">
           <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden shadow-xl border border-slate-700/40 bg-slate-900 flex items-center justify-center p-2">
-            <img src={currentLogo} alt="بارفروش" className="w-full h-full object-contain" />
+            <img src={currentLogo} alt={activeBrandTitle} className="w-full h-full object-contain" />
           </div>
           <div className="flex items-center gap-2">
             <Loader2 className={`w-5 h-5 animate-spin ${theme === 'light' ? 'text-blue-600' : 'text-blue-400'}`} />
@@ -393,19 +430,23 @@ export const App: React.FC = () => {
       (Boolean((window as any).Eitaa?.WebApp?.initData) ||
         Boolean((window as any).Telegram?.WebApp?.initData) ||
         Boolean(getMessengerScope()));
+
     const initialRole = effectivePath === '/admin' ? 'admin' : (effectivePath === '/visitor' ? 'visitor' : 'supermarket');
-    const allowedRoles = effectivePath === '/admin'
-      ? ['admin', 'warehouse']
-      : (effectivePath === '/visitor'
+    const allowedRoles: UserRole[] =
+      effectivePath === '/admin'
+        ? ['admin', 'warehouse']
+        : effectivePath === '/visitor'
           ? ['visitor']
-          : (isInsideMessenger && showStaffLogin ? ['supermarket', 'visitor', 'admin', 'warehouse'] : ['supermarket']));
+          : isInsideMessenger && showStaffLogin
+            ? ['supermarket', 'visitor', 'admin', 'warehouse']
+            : ['supermarket'];
 
     return (
       <>
         <LoginScreen
           key={showStaffLogin ? 'staff' : 'store'}
           initialRole={initialRole as UserRole}
-          allowedRoles={allowedRoles as UserRole[]}
+          allowedRoles={allowedRoles}
           onLoginStart={() => setJustLoggedIn(true)}
           onLoginComplete={() => setJustLoggedIn(false)}
         />

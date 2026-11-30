@@ -42,8 +42,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   onLoginStart,
   onLoginComplete,
 }) => {
-  const { loginWithCredentials, isLoggedIn, isDataReady, theme, toggleTheme, invoiceSettings, supermarkets } = useApp();
+  const { loginWithCredentials, isLoggedIn, isDataReady, theme, toggleTheme, invoiceSettings, adminProfile, supermarkets } = useApp();
   const currentLogo = invoiceSettings?.logo_url || appLogo;
+  const brandTitle = adminProfile?.business_title?.trim() || invoiceSettings?.brand_name?.trim() || 'بارفروش';
 
   // Live registered stores counter and campaign capacity fetched from server or admin setting
   const [serverStoreCount, setServerStoreCount] = useState<number | null>(() => {
@@ -403,7 +404,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-600 to-amber-500 p-0.5 shadow-xl shadow-blue-500/25 mb-3.5 overflow-hidden flex items-center justify-center bg-slate-900">
             <img
               src={currentLogo}
-              alt="لوگوی شبکه پخش عمده فرهودی"
+              alt={`لوگوی ${brandTitle}`}
               className="w-full h-full object-contain rounded-[14px]"
             />
           </div>
@@ -412,7 +413,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               theme === 'light' ? 'text-slate-900' : 'text-slate-50'
             }`}
           >
-            بارفروش | شبکه پخش عمده فرهودی
+            {brandTitle}
           </h1>
         </div>
 

@@ -32,9 +32,11 @@ jobs:
 
       - name: SPA routes
         run: |
-          mkdir -p dist/admin dist/visitor
+          mkdir -p dist/admin dist/visitor dist/platform dist/demo
           cp dist/index.html dist/admin/index.html
           cp dist/index.html dist/visitor/index.html
+          cp dist/index.html dist/platform/index.html
+          cp dist/index.html dist/demo/index.html
           cp dist/index.html dist/404.html
 
       - name: Upload to Arvan

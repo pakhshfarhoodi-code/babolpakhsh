@@ -2,10 +2,11 @@
  * Synchronizes PWA icons, favicon, Apple Touch Icon, and dynamic Web App Manifest
  * with the user-defined logo from settings or the system default.
  */
-export function syncPwaIconsAndManifest(logoUrl?: string) {
+export function syncPwaIconsAndManifest(logoUrl?: string, businessTitle?: string) {
   if (typeof document === 'undefined') return;
 
   const effectiveLogo = logoUrl || '/icon-512-v2.png?v=7';
+  const effectiveTitle = businessTitle?.trim() || 'بارفروش';
 
   try {
     // 1. Update all favicon link elements
@@ -29,9 +30,9 @@ export function syncPwaIconsAndManifest(logoUrl?: string) {
       : (effectiveLogo.startsWith('data:image/png') ? 'image/png' : 'image/png');
 
     const manifestData = {
-      name: 'بارفروش | شبکه پخش عمده فرهودی',
+      name: effectiveTitle,
       short_name: 'بارفروش',
-      description: 'سامانه یکپارچه بارفروش، شبکه پخش عمده فرهودی شامل مدیریت سفارشات، پورتال ویزیتورها و انبارداری',
+      description: `سامانه یکپارچه ${effectiveTitle} شامل مدیریت سفارشات، پورتال ویزیتورها و انبارداری`,
       start_url: './',
       scope: './',
       display: 'standalone',

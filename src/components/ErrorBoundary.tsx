@@ -170,7 +170,7 @@ export class ErrorBoundary extends Component<Props, State> {
             </div>
 
             <div className="pt-2 border-t border-slate-800 text-xs text-slate-500">
-              بارفروش | سامانه پخش عمده فرهودی
+              بارفروش | سامانه یکپارچه سفارش‌گیری و پخش
             </div>
           </div>
         </div>

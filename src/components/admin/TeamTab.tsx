@@ -89,6 +89,7 @@ export const TeamTab: React.FC<TeamTabProps> = ({
     resetVisitorPassword,
     refreshData,
     invoiceSettings,
+    adminProfile,
     financialAccounts,
     activateFinancialAccount,
     deactivateFinancialAccount,
@@ -1200,7 +1201,9 @@ export const TeamTab: React.FC<TeamTabProps> = ({
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-bold text-sm text-amber-300">پخش مرکزی فرهودی (خرید مستقیم)</span>
+                        <span className="font-bold text-sm text-amber-300">
+                          {adminProfile?.business_title?.trim() || invoiceSettings?.brand_name?.trim() || 'دفتر پخش مرکزی'} (خرید مستقیم)
+                        </span>
                         <span className="text-[11px] px-2 py-0.5 rounded-md bg-amber-900/50 text-amber-300 border border-amber-800/50 font-bold">
                           فروش بدون واسطه ویزیتور
                         </span>
@@ -2529,7 +2532,9 @@ export const TeamTab: React.FC<TeamTabProps> = ({
                     disabled={isUpdatingSupermarket}
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl pr-3.5 pl-8 py-2 text-xs text-slate-100 focus:outline-none focus:border-blue-500 text-right appearance-none cursor-pointer"
                   >
-                    <option value="direct" className="bg-slate-900 text-slate-100 py-1.5 px-3">خرید مستقیم از پخش فرهودی</option>
+                    <option value="direct" className="bg-slate-900 text-slate-100 py-1.5 px-3">
+                      خرید مستقیم از {adminProfile?.business_title?.trim() || invoiceSettings?.brand_name?.trim() || 'دفتر پخش مرکزی'}
+                    </option>
                     {visitors.map((v) => (
                       <option key={v.id} value={v.id} className="bg-slate-900 text-slate-100 py-1.5 px-3">
                         {v.name} ({v.region})
